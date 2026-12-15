@@ -128,6 +128,17 @@ ThemeData appTheme(Brightness brightness) {
       bodySmall: _style(13, 18, FontWeight.w400),
       labelLarge: _style(15, 20, FontWeight.w600),
     ).apply(bodyColor: c.text, displayColor: c.text),
+    appBarTheme: AppBarTheme(
+      backgroundColor: c.background,
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      titleTextStyle: _style(
+        17,
+        24,
+        FontWeight.w500,
+      ).copyWith(fontFamily: 'Poppins', color: c.text),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(minimumSize: buttonSize, shape: stadium),
     ),
@@ -137,6 +148,10 @@ ThemeData appTheme(Brightness brightness) {
         shape: stadium,
         side: BorderSide(color: c.primary),
       ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: c.background,
+      surfaceTintColor: Colors.transparent,
     ),
   );
 }

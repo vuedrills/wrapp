@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wrapp/data/dashboard_repository.dart';
 import 'package:wrapp/features/dashboard/dashboard_cubit.dart';
-import 'package:wrapp/features/dashboard/dashboard_screen.dart';
+import 'package:wrapp/features/home/home_shell.dart';
 import 'package:wrapp/features/settings/settings_cubit.dart';
 import 'package:wrapp_ui/wrapp_ui.dart';
 
@@ -38,17 +38,10 @@ class WireremitApp extends StatelessWidget {
               AppTheme.light => ThemeMode.light,
               AppTheme.dark => ThemeMode.dark,
             },
-
-            home: const Scaffold(
-              body: SafeArea(
-                child: DashboardScreen(onSeeAll: _nothing, onProfile: _nothing),
-              ),
-            ),
+            home: const HomeShell(),
           ),
         ),
       ),
     );
   }
 }
-
-void _nothing() {}
