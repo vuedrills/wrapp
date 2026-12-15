@@ -47,6 +47,9 @@ class DashboardScreen extends StatelessWidget {
           ],
           _Balance(state.data),
           const SizedBox(height: Space.lg),
+          _IdentityBanner(state.data.identity),
+          const SizedBox(height: Space.xs),
+
           _Recent(state.data, onSeeAll: onSeeAll),
         ],
       ),
@@ -194,4 +197,48 @@ class _Recent extends StatelessWidget {
         ActivityRow(item, now: data.updatedAt),
     ],
   );
+}
+
+class _IdentityBanner extends StatelessWidget {
+  const _IdentityBanner(this.status);
+  final IdentityStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    // A record: each status gives an icon and a sentence.
+    final (icon, message) = switch (status) {
+      IdentityStatus.notStarted => (
+        Icons.shield_outlined,
+        'Verify your identity to unlock your card',
+      ),
+      IdentityStatus.inReview => (
+        Icons.info_outline,
+        'We are checking your details',
+      ),
+      IdentityStatus.verified => (Icons.check, 'Your identity is verified'),
+    };
+
+    return DashedBox(
+      child: Padding(
+        padding: const EdgeInsets.only(left: Space.md, top: 1, bottom: 1),
+        child: Row(
+          children: [
+            Icon(icon, color: c.primary, size: 20),
+            const SizedBox(width: Space.sm),
+            Expanded(child: Text(message, style: context.text.bodySmall)),
+            if (status == IdentityStatus.notStarted)
+              TextButton(
+                onPressed: () => showInfoSheet(
+                  context,
+                  title: 'Not in this version',
+                  paragraphs: const ['Identity checks are not built yet.'],
+                ),
+                child: const Text('Start'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
