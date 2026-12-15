@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wrapp/features/activity/activity_row.dart';
+import 'package:wrapp/features/card/card_cubit.dart';
 import 'package:wrapp/features/dashboard/dashboard_cubit.dart';
 import 'package:wrapp/features/dashboard/dashboard_view.dart';
 import 'package:wrapp/features/settings/settings_cubit.dart';
@@ -51,6 +52,8 @@ class DashboardScreen extends StatelessWidget {
           _Balance(state.data),
           const SizedBox(height: Space.lg),
           _IdentityBanner(state.data.identity),
+          const SizedBox(height: Space.xs),
+          _Card(state.data),
           const SizedBox(height: Space.xs),
 
           _Recent(state.data, onSeeAll: onSeeAll),
@@ -272,4 +275,28 @@ class _Skeleton extends StatelessWidget {
       Skeleton(height: 48),
     ],
   );
+}
+
+class _Card extends StatelessWidget {
+  const _Card(this.data);
+  final Dashboard data;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = context.watch<CardCubit>().state;
+    return Column(
+      children: [
+        const SectionHeading('Your card'),
+        CardTile(
+          title: data.card.name,
+          subtitle: '•••• ${data.card.last4}',
+          status: status.frozen
+              ? const StatusChip('Frozen', tone: Tone.warning)
+              : status.inWallet
+              ? const StatusChip('In wallet', tone: Tone.success)
+              : const StatusChip('Not in wallet'),
+        ),
+      ],
+    );
+  }
 }

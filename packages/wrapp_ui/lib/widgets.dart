@@ -226,3 +226,98 @@ class _DashPainter extends CustomPainter {
   @override
   bool shouldRepaint(_DashPainter old) => old.color != color;
 }
+
+class Skeleton extends StatelessWidget {
+  const Skeleton({
+    super.key,
+    required this.height,
+    this.width,
+    this.radius = 8,
+  });
+
+  final double height;
+  final double? width;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: height,
+    width: width,
+    decoration: BoxDecoration(
+      color: context.colors.surfaceMuted,
+      borderRadius: BorderRadius.circular(radius),
+    ),
+  );
+}
+
+class Loading extends StatelessWidget {
+  const Loading(this.label, {super.key, required this.child});
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    liveRegion: true,
+    child: ExcludeSemantics(child: child),
+  );
+}
+
+class CardTile extends StatelessWidget {
+  const CardTile({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    this.status,
+    this.onTap,
+  });
+
+  final String title, subtitle;
+  final Widget? status;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final stacked = largeText(context);
+    return Material(
+      color: context.colors.surface,
+      borderRadius: BorderRadius.circular(cardRadius),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(cardRadius),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(Space.lg),
+          child: Row(
+            children: [
+              ExcludeSemantics(
+                child: Container(
+                  width: 64,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: context.colors.cardFace,
+                    borderRadius: BorderRadius.circular(Space.sm),
+                  ),
+                ),
+              ),
+              const SizedBox(width: Space.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: context.text.bodyLarge),
+                    Text(subtitle, style: context.muted),
+                    if (stacked && status != null) ...[
+                      const SizedBox(height: Space.sm),
+                      status!,
+                    ],
+                  ],
+                ),
+              ),
+              if (!stacked && status != null) status!,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

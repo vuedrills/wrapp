@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wrapp/data/dashboard_repository.dart';
+import 'package:wrapp/features/card/card_cubit.dart';
 import 'package:wrapp/features/dashboard/dashboard_cubit.dart';
 import 'package:wrapp/features/home/home_shell.dart';
 import 'package:wrapp/features/settings/settings_cubit.dart';
@@ -25,6 +26,7 @@ class WireremitApp extends StatelessWidget {
         providers: [
           BlocProvider(create: (context) => DashboardCubit(repository)..load()),
           BlocProvider(create: (_) => SettingsCubit(preferences)),
+          BlocProvider(create: (_) => CardCubit(preferences)),
         ],
         child: BlocSelector<SettingsCubit, SettingsState, AppTheme>(
           selector: (state) => state.theme,
