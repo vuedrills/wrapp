@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wrapp/features/dashboard/dashboard_cubit.dart';
+import 'package:wrapp/features/dashboard/dashboard_view.dart';
+import 'package:wrapp/features/settings/settings_cubit.dart';
+import 'package:wrapp/models/models.dart';
+import 'package:wrapp/shared/formatters.dart';
+import 'package:wrapp_ui/theme.dart';
+import 'package:wrapp_ui/widgets.dart';
+
+class DashboardScreen extends StatelessWidget {
+  const DashboardScreen({
+    super.key,
+    required this.onSeeAll,
+    required this.onProfile,
+  });
+  final VoidCallback onSeeAll, onProfile;
+  static const _padding = EdgeInsets.fromLTRB(
+    Space.screen,
+    Space.md,
+    Space.screen,
+    Space.screen,
+  );
+
+  @override
+  Widget build(BuildContext context) => DashboardView(
+    loading: const Center(child: Text('Loading')),
+    errorTitle: 'We could not load your account',
+    ready: (context, state) => RefreshIndicator(
+      onRefresh: context.read<DashboardCubit>().refresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: _padding,
+        children: [
+          _Header(state.data.customer, onProfile: onProfile),
+          const SizedBox(height: Space.lg),
+          if (state.refreshFailed) ...[
+            Semantics(
+              liveRegion: true,
+              child: const Note(
+                'Could not refresh. Showing what we had before.',
+                icon: Icons.warning_amber_outlined,
+              ),
+            ),
+            const SizedBox(height: Space.md),
+          ],
+          _Balance(state.data),
+          const SizedBox(height: Space.lg),
+        ],
+      ),
+    ),
+  );
+}
+
+class _Header extends StatelessWidget {
+  const _Header(this.customer, {required this.onProfile});
+
+  final Customer customer;
+  final VoidCallback onProfile;
+
+  @override
+  Widget build(BuildContext context) {
+    final hour = DateTime.now().hour;
+    final greeting = hour < 12
+        ? 'Good morning'
+        : hour < 17
+        ? 'Good afternoon'
+        : 'Good evening';
+    return Row(
+      children: [
+        Semantics(
+          button: true,
+          label: 'Open profile',
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onProfile,
+            child: CircleAvatar(
+              radius: 24,
+              backgroundColor: context.colors.surfaceMuted,
+              child: Text(customer.initials, style: context.text.bodyMedium),
+            ),
+          ),
+        ),
+        const SizedBox(width: Space.md),
+        Expanded(
+          child: MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(greeting, style: context.muted),
+                Text(customer.firstName, style: context.text.titleMedium),
+              ],
+            ),
+          ),
+        ),
+        IconButton(
+          icon: const Icon(Icons.notifications_outlined),
+          tooltip: 'Notifications',
+          onPressed: () => showInfoSheet(
+            context,
+            title: 'Notifications',
+            paragraphs: const ['You have no new notifications.'],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Balance extends StatelessWidget {
+  const _Balance(this.data);
+  final Dashboard data;
+
+  @override
+  Widget build(BuildContext context) {
+    final hidden = context.select((SettingsCubit c) => c.state.balanceHidden);
+    final age = DateTime.now().difference(data.updatedAt);
+    return Container(
+      decoration: BoxDecoration(
+        color: context.colors.surfaceMuted,
+        borderRadius: BorderRadius.circular(cardRadius),
+      ),
+      child: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(Space.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Available balance', style: context.muted),
+                const SizedBox(height: Space.sm),
+                Semantics(
+                  label: hidden ? 'Balance hidden' : null,
+                  child: Text(
+                    hidden ? 'USD ••••••' : formatMoney(data.balance),
+                    style: context.text.headlineLarge!.copyWith(
+                      // Digits all the same width, so the amount does not jump.
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: Space.xs),
+                Text(
+                  age.inMinutes < 1
+                      ? 'Updated just now'
+                      : 'Updated ${formatWhen(data.updatedAt, DateTime.now())}',
+                  style: context.muted,
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            top: 1,
+            right: 2,
+            child: IconButton(
+              icon: Icon(
+                hidden
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+              ),
+              tooltip: hidden ? 'Show balance' : 'Hide balance',
+              onPressed: () => context.read<SettingsCubit>().toggleBalance(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -55,3 +55,84 @@ Future<void> showInfoSheet(
     ),
   ),
 );
+
+enum Tone { success, warning, error, neutral }
+
+(Color, Color) toneColors(AppColors c, Tone tone) => switch (tone) {
+  Tone.success => (c.success, c.successBackground),
+  Tone.warning => (c.warning, c.warningBackground),
+  Tone.error => (c.warning, c.warningBackground),
+  Tone.neutral => (c.textSecondary, c.surfaceMuted),
+};
+
+bool largeText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(10) > 13;
+
+class StateView extends StatelessWidget {
+  const StateView({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+    this.tone = Tone.neutral,
+  });
+
+  final IconData icon;
+  final String title, message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final Tone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final (color, _) = toneColors(context.colors, tone);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.xl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: color, size: 48),
+          const SizedBox(height: Space.lg),
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: context.text.titleLarge,
+            ),
+          ),
+          const SizedBox(height: Space.sm),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: context.text.bodyMedium!.copyWith(
+              color: context.colors.textSecondary,
+            ),
+          ),
+          if (actionLabel != null) ...[
+            const SizedBox(height: Space.xl),
+            FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class Note extends StatelessWidget {
+  const Note(this.text, {super.key, this.icon = Icons.info_outline});
+  final String text;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(icon, color: context.colors.textSecondary, size: 20),
+      const SizedBox(width: Space.sm),
+      Expanded(child: Text(text, style: context.muted)),
+    ],
+  );
+}
