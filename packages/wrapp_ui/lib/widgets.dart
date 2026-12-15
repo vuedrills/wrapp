@@ -136,3 +136,59 @@ class Note extends StatelessWidget {
     ],
   );
 }
+
+class StatusChip extends StatelessWidget {
+  const StatusChip(this.label, {super.key, this.tone = Tone.neutral});
+  final String label;
+  final Tone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final (text, background) = toneColors(context.colors, tone);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: background,
+        shape: const StadiumBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.md,
+          vertical: Space.xs,
+        ),
+        child: Text(
+          label,
+          style: context.text.bodySmall!.copyWith(
+            color: text,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SectionHeading extends StatelessWidget {
+  const SectionHeading(
+    this.title, {
+    super.key,
+    this.actionLabel,
+    this.onAction,
+  });
+  final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Semantics(
+          header: true,
+          child: Text(title, style: context.text.titleMedium),
+        ),
+      ),
+      if (actionLabel != null)
+        TextButton(onPressed: onAction, child: Text(actionLabel!)),
+    ],
+  );
+}

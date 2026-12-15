@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wrapp/features/activity/activity_row.dart';
 import 'package:wrapp/features/dashboard/dashboard_cubit.dart';
 import 'package:wrapp/features/dashboard/dashboard_view.dart';
 import 'package:wrapp/features/settings/settings_cubit.dart';
@@ -46,6 +47,7 @@ class DashboardScreen extends StatelessWidget {
           ],
           _Balance(state.data),
           const SizedBox(height: Space.lg),
+          _Recent(state.data, onSeeAll: onSeeAll),
         ],
       ),
     ),
@@ -166,4 +168,30 @@ class _Balance extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Recent extends StatelessWidget {
+  const _Recent(this.data, {required this.onSeeAll});
+
+  final Dashboard data;
+  final VoidCallback onSeeAll;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      SectionHeading(
+        'Recent activity',
+        actionLabel: 'See all',
+        onAction: onSeeAll,
+      ),
+      if (data.activity.isEmpty)
+        const StateView(
+          icon: Icons.list_alt_outlined,
+          title: 'No activity yet',
+          message: 'Money you send and receive will show here.',
+        ),
+      for (final item in data.activity.take(3))
+        ActivityRow(item, now: data.updatedAt),
+    ],
+  );
 }
