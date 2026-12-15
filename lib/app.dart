@@ -22,17 +22,23 @@ class WireremitApp extends StatelessWidget {
           theme: appTheme(Brightness.light),
           debugShowCheckedModeBanner: false,
           darkTheme: appTheme(Brightness.dark),
-          home: const Scaffold(body: Center(child: _Hello())),
+          home: const Scaffold(body: Center(child: _Demo())),
         ),
       ),
     );
   }
 }
 
-class _Hello extends StatelessWidget {
-  const _Hello();
+class _Demo extends StatelessWidget {
+  const _Demo();
 
   @override
-  Widget build(BuildContext context) =>
-      Text('Wrapp', style: context.text.headlineLarge);
+  Widget build(BuildContext context) => FilledButton(
+    onPressed: () => showInfoSheet(
+      context,
+      title: 'Hello',
+      paragraphs: const ['This sheet comes from the copay_ui package.'],
+    ),
+    child: const Text('Show message'),
+  );
 }

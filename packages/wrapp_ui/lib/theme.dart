@@ -96,6 +96,8 @@ TextStyle _style(double size, double line, FontWeight weight) => TextStyle(
 
 ThemeData appTheme(Brightness brightness) {
   final c = brightness == Brightness.light ? AppColors.light : AppColors.dark;
+  const stadium = StadiumBorder();
+  const buttonSize = Size(64, 52);
 
   return ThemeData(
     brightness: brightness,
@@ -126,5 +128,15 @@ ThemeData appTheme(Brightness brightness) {
       bodySmall: _style(13, 18, FontWeight.w400),
       labelLarge: _style(15, 20, FontWeight.w600),
     ).apply(bodyColor: c.text, displayColor: c.text),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(minimumSize: buttonSize, shape: stadium),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: buttonSize,
+        shape: stadium,
+        side: BorderSide(color: c.primary),
+      ),
+    ),
   );
 }
