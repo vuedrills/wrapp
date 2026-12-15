@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wrapp/data/dashboard_repository.dart';
+import 'package:wrapp/features/dashboard/dashboard_cubit.dart';
 import 'package:wrapp_ui/wrapp_ui.dart';
 
 class WireremitApp extends StatelessWidget {
@@ -12,12 +13,17 @@ class WireremitApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
       providers: [RepositoryProvider.value(value: repository)],
-      child: MaterialApp(
-        title: 'Wrapp',
-        theme: appTheme(Brightness.light),
-        debugShowCheckedModeBanner: false,
-        darkTheme: appTheme(Brightness.dark),
-        home: const Scaffold(body: Center(child: _Hello())),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (context) => DashboardCubit(repository)..load()),
+        ],
+        child: MaterialApp(
+          title: 'Wrapp',
+          theme: appTheme(Brightness.light),
+          debugShowCheckedModeBanner: false,
+          darkTheme: appTheme(Brightness.dark),
+          home: const Scaffold(body: Center(child: _Hello())),
+        ),
       ),
     );
   }
