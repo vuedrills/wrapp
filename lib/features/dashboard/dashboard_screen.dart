@@ -25,7 +25,10 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DashboardView(
-    loading: const Center(child: Text('Loading')),
+    loading: const Loading(
+      'Loading your account',
+      child: SingleChildScrollView(padding: _padding, child: _Skeleton()),
+    ),
     errorTitle: 'We could not load your account',
     ready: (context, state) => RefreshIndicator(
       onRefresh: context.read<DashboardCubit>().refresh,
@@ -241,4 +244,32 @@ class _IdentityBanner extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Skeleton extends StatelessWidget {
+  const _Skeleton();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        children: [
+          Skeleton(height: 48, width: 48, radius: 24),
+          SizedBox(width: Space.lg),
+          Skeleton(height: 36, width: 140),
+        ],
+      ),
+      SizedBox(height: Space.xl),
+      Skeleton(height: 140, radius: cardRadius),
+      SizedBox(height: Space.lg),
+      Skeleton(height: 64, radius: cardRadius),
+      SizedBox(height: Space.xl),
+      Skeleton(height: 88, radius: cardRadius),
+      SizedBox(height: Space.xl),
+      Skeleton(height: 48),
+      SizedBox(height: Space.md),
+      Skeleton(height: 48),
+    ],
+  );
 }

@@ -192,3 +192,37 @@ class SectionHeading extends StatelessWidget {
     ],
   );
 }
+
+class DashedBox extends StatelessWidget {
+  const DashedBox({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: _DashPainter(context.colors.border), child: child);
+}
+
+class _DashPainter extends CustomPainter {
+  _DashPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(cardRadius),
+    );
+    final pen = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke;
+    // Draw 4 px of the outline, skip 3, and repeat all the way round.
+    for (final side in (Path()..addRRect(box)).computeMetrics()) {
+      for (var at = 0.0; at < side.length; at += 7) {
+        canvas.drawPath(side.extractPath(at, at + 4), pen);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashPainter old) => old.color != color;
+}
