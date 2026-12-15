@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wrapp/app.dart';
 import 'package:wrapp/data/dashboard_mapper.dart';
 import 'package:wrapp/data/dashboard_repository.dart';
+import 'package:wrapp/data/demo_failures.dart';
 import 'package:wrapp/models/models.dart';
 
 class FakeRepository implements DashboardRepository {
@@ -35,6 +36,7 @@ Future<void> pumpApp(WidgetTester tester, [FakeRepository? repository]) async {
     WireremitApp(
       repository: repository ?? FakeRepository(),
       preferences: await emptyPreferences(),
+      failures: FailureSwitch(),
     ),
   );
   await tester.pumpAndSettle();

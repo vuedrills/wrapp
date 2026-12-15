@@ -13,6 +13,7 @@ Future<void> main() async {
     WireremitApp(
       repository: SwitchableRepository(AssetDashboardRepository(), failures),
       preferences: preferences,
+      failures: failures,
     ),
   );
 }

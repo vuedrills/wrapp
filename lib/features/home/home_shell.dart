@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wrapp/features/activity/activity_screen.dart';
 import 'package:wrapp/features/dashboard/dashboard_screen.dart';
+import 'package:wrapp/features/profile/profile_screen.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -20,7 +21,8 @@ class _HomeShellState extends State<HomeShell> {
         bottom: false,
         child: switch (_tab) {
           0 => DashboardScreen(onSeeAll: () => _go(1), onProfile: () {}),
-          _ => const ActivityScreen(),
+          1 => const ActivityScreen(),
+          _ => const ProfileScreen(),
         },
       ),
       bottomNavigationBar: NavigationBar(
@@ -31,6 +33,10 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(
             icon: Icon(Icons.list_alt_outlined),
             label: 'Activity',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: 'Profile',
           ),
         ],
       ),
